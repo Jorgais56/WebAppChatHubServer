@@ -1,0 +1,508 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.0.0-beta/css/bootstrap.min.css" />
+    <title>Toma Turno</title>
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,500&amp;subset=latin-ext" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+    <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/9.0.6/signalr.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @* <script src="~/signalr/dist/signalr.min.js"></script> *@
+</head>
+<body>
+    <!-- Contenedor fluido que ocupa el 100% del ancho del viewport -->
+    <div class="container-fluid pt-5">
+        <div class="card card-custom bg-white border-white border-0">
+            <div class="header">
+            </div>
+            <div class="row no-gutters">
+                <div class="col-sm-5">
+                    <img class="card-img" src="~/img/LogoSapasa2.png" alt="Suresh Dasari Card">
+                </div>
+                <div class="col-sm-7">
+                    <div class="card-body text-center">
+                        <h1 id="h1Modulo" class="display-1" style="color: cornflowerblue;">
+                            MODULO DE ATENCIÓN @ViewBag.IdModulo</h1>
+                        <h3 id="lblTurno" style="color: #333; margin-top: 20px;"></h3>
+                        <h4 id="h4Area" style="color: gray; margin-top: 10px;">
+                            ATENCIÓN AL PUBLICO
+                        </h4>
+                    </div>
+                    <div class="card-footer text-center">
+
+                        <div class="turnos-container">
+                            <button id="btnModulo" type="button" class="btn btn-primary btn-lg centrado">
+                                <br>CLICK PARA TOMAR TURNO <br />
+                                <img src="~/img/touch.png" style="width: 90px; height: 90px;">
+                            </button>
+
+                            <button id="btnFinalizarTurno" type="button" class="btn btn-danger btn-lg centrado">
+                                <br>CLICK PARA FINALIZAR TURNO <br />
+                                <img src="~/img/touch.png" style="width: 90px; height: 90px;">
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+    <!--<div id="contenido" style="visibility: hidden;">
+    </div>-->
+</body>
+</html>
+
+<style>
+    /* =========================
+       ANIMACIONES
+    ========================= */
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* =========================
+       BASE DE PANTALLA (KIOSCO)
+    ========================= */
+    html, body {
+        margin: 0;
+        padding: 0;
+        height: 100vh;
+        width: 100vw;
+        font-family: 'Open Sans', sans-serif;
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+        background-attachment: fixed;
+        color: #1a237e;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+    }
+
+    /* =========================
+       CONTENEDOR PRINCIPAL
+    ========================= */
+    .container-fluid {
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        max-width: 1400px;
+        width: 100%;
+        margin: 0 auto;
+        padding: 2rem;
+        box-sizing: border-box;
+        animation: fadeIn 1s ease-out;
+    }
+
+    /* =========================
+       TARJETA PRINCIPAL
+    ========================= */
+    .card-custom {
+        background: linear-gradient(145deg, #ffffff 0%, #f1f8e9 100%);
+        border-radius: 20px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+        padding: 2rem;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+        flex-wrap: wrap;
+        width: 100%;
+        max-width: 1200px;
+        animation: fadeIn 1.5s ease-out;
+    }
+
+    /* =========================
+       IMAGEN
+    ========================= */
+    .card-img {
+        max-width: 400px;
+        width: 100%;
+        height: auto;
+        border-radius: 15px;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        object-fit: contain;
+        transition: all 0.4s ease; /* 👈 ESTO ACTIVA LA ANIMACIÓN */
+        cursor: null;
+    }
+
+        .card-img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+        }
+
+
+    /* =========================
+       CUERPO DEL CONTENIDO
+    ========================= */
+    .card-body {
+        text-align: center;
+        flex-grow: 1;
+        min-width: 300px;
+    }
+
+        /* TÍTULO PRINCIPAL */
+        .card-body h1 {
+            margin: 0.5rem 0;
+            font-weight: 700;
+            line-height: 1.1;
+            background: linear-gradient(90deg, #0d47a1, #1976d2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+    /* MODULO */
+    #h1Modulo {
+        font-size: 4rem;
+        background: linear-gradient(90deg, #1976d2, #42a5f5);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+            font-family: "Merriweather", serif;
+            font-optical-sizing: auto;
+            font-weight: <weight>;
+            font-style: normal;
+            font-variation-settings: "wdth" 100;
+    }
+
+    /* =========================
+       FOOTER
+    ========================= */
+    .card-footer {
+        text-align: center;
+        padding: 2rem 0;
+        background: none;
+        border: none;
+    }
+
+    /* =========================
+       BOTONES Y CONTENEDOR
+    ========================= */
+    .centrado {
+        text-align: center;
+        align-content: center;
+    }
+
+    .turnos-container {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        flex-wrap: nowrap; /* Fuerza horizontal en escritorio */
+        padding: 20px;
+    }
+
+
+        /* =========================
+       BOTONES ESTILO SAPASA
+    ========================= */
+
+        .turnos-container button {
+            width: 320px;
+            max-width: 100%;
+            min-height: 110px;
+            /* Tipografía limpia */
+            font-family: 'Segoe UI', Arial, sans-serif;
+            font-size: 1.2rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            /* Colores institucionales */
+            background-color: #ffffff;
+            color: #0d47a1;
+            /* Bordes y forma */
+            border-radius: 14px;
+            border: 2px solid #bbdefb;
+            /* Sombra sutil */
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+            /* HOVER — elegante, sin exagerar */
+            .turnos-container button:hover {
+                border-color: #42a5f5;
+                color: #0d47a1;
+                background-color: #f5fbff;
+                transform: translateY(-2px);
+                box-shadow: 0 8px 20px rgba(66, 165, 245, 0.2);
+            }
+
+            /* CLICK */
+            .turnos-container button:active {
+                transform: scale(0.97);
+                box-shadow: 0 3px 8px rgba(66, 165, 245, 0.3);
+            }
+
+            /* FOCO (teclado / accesibilidad) */
+            .turnos-container button:focus {
+                outline: none;
+                border-color: #26c6da;
+                box-shadow: 0 0 0 3px rgba(38, 198, 218, 0.3);
+            }
+    /* =========================
+       DIFERENCIAR BOTONES
+    ========================= */
+    /* =========================
+       BOTÓN TOMAR TURNO — TURQUESA LOGO
+    ========================= */
+    #btnModulo {
+        width: 320px;
+        max-width: 100%;
+        min-height: 110px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 1.2rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        background-color: #e6f7f7;
+        color: #005f73;
+        border-radius: 14px;
+        border: 2px solid #00a8a8;
+        box-shadow: 0 4px 12px rgba(0, 168, 168, 0.15);
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+
+        #btnModulo:hover {
+            background-color: #d0f0f0;
+            border-color: #00a8a8;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 168, 168, 0.25);
+        }
+
+    /* =========================
+       BOTÓN FINALIZAR TURNO — AZUL PROFUNDO
+    ========================= */
+    #btnFinalizarTurno {
+        width: 320px;
+        max-width: 100%;
+        min-height: 110px;
+        font-family: 'Segoe UI', Arial, sans-serif;
+        font-size: 1.2rem;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        background-color: #edf4f6;
+        color: #003845;
+        border-radius: 14px;
+        border: 2px solid #005f73;
+        box-shadow: 0 4px 12px rgba(0, 95, 115, 0.15);
+        cursor: pointer;
+        transition: all 0.25s ease;
+    }
+
+        #btnFinalizarTurno:hover {
+            background-color: #dbecef;
+            border-color: #005f73;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 95, 115, 0.25);
+        }
+
+        /* =========================
+       FOCO ACCESIBLE
+    ========================= */
+        #btnModulo:focus,
+        #btnFinalizarTurno:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 168, 168, 0.3);
+        }
+
+
+
+
+    /* =========================
+       RESPONSIVE - TABLETS
+    ========================= */
+    @@media (max-width: 1024px) {
+        .container-fluid {
+            padding: 1.5rem;
+        }
+
+        .card-custom {
+            padding: 1.5rem;
+            gap: 1.5rem;
+        }
+
+        .card-img {
+            max-width: 300px;
+        }
+
+        #h1Modulo {
+            font-size: 3.2rem;
+        }
+
+        .turnos-container button {
+            font-size: 1.3rem;
+        }
+    }
+
+    /* =========================
+       RESPONSIVE - MÓVIL
+    ========================= */
+    @@media (max-width: 768px) {
+        .turnos-container {
+            flex-direction: column;
+            align-items: center;
+        }
+
+            .turnos-container button {
+                width: 100%;
+                max-width: 400px;
+            }
+    }
+
+</style>
+
+<script language="javascript" type="text/javascript">
+
+       // =========================
+    // VARIABLES GLOBALES
+    // =========================
+    let turnoActual = null;
+    let idareaActual = null;
+    const idmoduloGlobal = @ViewBag.IdModulo;
+    let turnoTexto = null;
+
+    // =========================
+    // SWEET ALERT AUTO CLOSE
+    // =========================
+    function alertaAuto(titulo, texto, icono = "info") {
+        return Swal.fire({
+            title: titulo,
+            text: texto,
+            icon: icono,
+            timer: 2000,               // ⏱️ 2 segundos
+            showConfirmButton: false,
+            timerProgressBar: true
+        });
+    }
+
+    // =========================
+    // SIGNALR
+    // =========================
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/ChatHub")
+        .configureLogging(signalR.LogLevel.Information)
+        .build();
+
+    async function start() {
+        try {
+            await connection.start();
+            console.log("SignalR conectado");
+
+            // 🔥 REGISTRAR MÓDULO AL CONECTAR
+            connection.invoke("RegistrarModulo", idmoduloGlobal)
+                .catch(err => console.error("Error RegistrarModulo:", err));
+
+        } catch (err) {
+            console.error("SignalR ERROR:", err);
+            setTimeout(start, 5000);
+        }
+    }
+
+    connection.onclose(start);
+    start();
+
+    function EnviarAtiendeTurno(idmodulo) {
+        connection.invoke("SendAtiende", idmodulo)
+            .catch(err => console.error(err));
+    }
+
+    // =========================
+    // DOCUMENT READY
+    // =========================
+    $(document).ready(function () {
+
+        // =========================
+        // TOMAR TURNO
+        // =========================
+        $("#btnModulo").click(async function () {
+
+            console.log("CLICK TOMAR TURNO");
+
+            if (turnoActual !== null) {
+                alertaAuto("Turno activo", "Ya estás atendiendo un turno", "warning");
+                return;
+            }
+
+            try {
+                // 🔵 Pedimos turno según el módulo
+                const data = await $.get("/Home/ObtenerPrimerTurno", {
+                    idModulo: idmoduloGlobal
+                });
+
+                if (!data || !data.idturno) {
+                    alertaAuto("Sin turnos", "No hay turnos pendientes para este sector", "warning");
+                    return;
+                }
+
+                turnoActual = data.idturno;
+                idareaActual = data.idarea;
+                turnoTexto = data.turno;
+
+                await $.post("/Home/AtenderTurno", {
+                    idturno: turnoActual,
+                    idarea: idareaActual,
+                    idmodulo: idmoduloGlobal
+                });
+
+                await alertaAuto("Turno tomado", "Estás atendiendo el turno " + turnoTexto, "success");
+
+                $("#lblTurno").html(
+                    "<strong>TURNO EN PROCESO:</strong> " + turnoTexto
+                );
+
+                EnviarAtiendeTurno(idmoduloGlobal);
+
+            } catch (err) {
+                console.error(err);
+                alertaAuto("Error", "No se pudo tomar el turno", "error");
+            }
+        });
+
+        // =========================
+        // FINALIZAR TURNO
+        // =========================
+        $("#btnFinalizarTurno").click(async function () {
+
+            console.log("CLICK FINALIZAR");
+
+            if (turnoActual === null) {
+                alertaAuto("Aviso", "No hay turno activo", "warning");
+                return;
+            }
+
+            try {
+                await $.post("/Home/FinalizarTurno", {
+                    idturno: turnoActual,
+                    idarea: idareaActual,
+                    idmodulo: idmoduloGlobal
+                });
+
+                alertaAuto("Turno finalizado", "Atención completada", "success");
+
+                turnoActual = null;
+                idareaActual = null;
+                $("#lblTurno").html("");
+
+            } catch (err) {
+                console.error(err);
+                alertaAuto("Error", "No se pudo finalizar el turno", "error");
+            }
+        });
+
+    });
+
+    </script>

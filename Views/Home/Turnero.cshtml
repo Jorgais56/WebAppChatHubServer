@@ -1,0 +1,313 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.0.0-beta/css/bootstrap.min.css" />
+    <title>Toma Turno</title>
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,500&amp;subset=latin-ext" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css" />
+    <script src="https://code.jquery.com/jquery-3.7.1.js" integrity="sha256-eKhayi8LEQwp4NKxN+CfCh+3qOVUtJn3QNZ0TciWLP4=" crossorigin="anonymous"></script>
+    <script src="~/signalr/dist/signalr.min.js"></script>
+    <style>
+        html {
+            font-size: 14px;
+        }
+
+        .container {
+            font-size: 14px;
+            color: #666666;
+            font-family: "Open Sans";
+        }
+
+        .card-custom {
+            overflow: hidden;
+            min-height: 450px;
+            box-shadow: 0 0 15px rgba(10, 10, 10, 0.3);
+        }
+
+        .card-custom-img {
+            height: 180px;
+            min-height: 180px;
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-position: center;
+            border-color: inherit;
+        }
+
+            .card-custom-img::after {
+                position: absolute;
+                content: '';
+                top: 161px;
+                left: 0;
+                width: 0;
+                height: 0;
+                border-style: solid;
+                border-top-width: 40px;
+                border-right-width: 0;
+                border-bottom-width: 0;
+                border-left-width: 545px;
+                border-left-width: calc(575px - 5vw);
+                border-top-color: transparent;
+                border-right-color: transparent;
+                border-bottom-color: transparent;
+                border-left-color: inherit;
+            }
+
+        .card-custom-avatar img {
+            border-radius: 50%;
+            box-shadow: 0 0 15px rgba(10, 10, 10, 0.3);
+            position: absolute;
+            top: 125px;
+            left: 8.25rem;
+            width: 80px;
+            height: 80px;
+        }
+
+        .centrado {
+            text-align: center;
+            align-content: center;
+        }
+
+        .ticket {
+            width: 100px;
+            max-width: 100px;
+        }
+
+        .ticketcabecera {
+            width: 100px;
+            max-width: 10px;
+            font-size: 8px;
+            font-family: 'Times New Roman';
+            text-align: center;
+            align-content: center;
+        }
+
+        .ticketTURNO {
+            background: white;
+            border: 2px dashed #333;
+            padding: 20px;
+            margin: 20px auto;
+            width: 250px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+
+
+<body>
+    <div class="container">
+        <div class="row pt-6 m-auto">
+            <div class="col-md-4 col-lg-4 pb-3">
+                <div class="card card-custom bg-white border-white border-0">
+                    <div class="card-custom-img" style="background-image: url(/img/LogoSapasa2.png);"></div>
+                    <div class="card-custom-avatar"></div>
+                    <div class="card-body text-center" style="overflow-y: auto">
+                        <h1 class="card-title">Cajas</h1>
+                        <img class="img-fluid" src="~/img/caja2.jpg" alt="Avatar" style="width: 100px;" />
+                    </div>
+                    <div class="card-footer text-center" style="background: inherit; border-color: inherit;">
+                        <button id="btnCajas" type="button" class="btn btn-primary btn-lg">
+                            <img src="~/img/touch.png" alt="Icono" style="width: 100px; height: 100px; margin-right: 5px;">
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-4 pb-3">
+                <div class="card card-custom bg-white border-white border-0">
+                    <div class="card-custom-img" style="background-image: url(/img/LogoSapasa2.png);"></div>
+                    <div class="card-custom-avatar"></div>
+                    <div class="card-body text-center" style="overflow-y: auto">
+                        <h1 class="card-title">Atención Público</h1>
+                        <img class="img-fluid" src="~/img/atencionpublico.png" alt="Avatar" style="width: 100px;" />
+                    </div>
+                    <div class="card-footer text-center" style="background: inherit; border-color: inherit;">
+                        <button id="btnAtencionPublico" type="button" class="btn btn-primary btn-lg">
+                            <img src="~/img/touch.png" alt="Icono" style="width: 100px; height: 100px; margin-right: 5px;">
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-4 pb-3">
+                <div class="card card-custom bg-white border-white border-0">
+                    <div class="card-custom-img" style="background-image: url(/img/LogoSapasa2.png);"></div>
+                    <div class="card-custom-avatar"></div>
+                    <div class="card-body text-center" style="overflow-y: auto">
+                        <h1 class="card-title">Ejecución Fiscal</h1>
+                        <img class="img-fluid" src="~/img/ejecucionfiscal.png" alt="Avatar" style="width: 100px;" />
+                    </div>
+                    <div class="card-footer text-center" style="background: inherit; border-color: inherit;">
+                        <button id="btnEjecucionFiscal" type="button" class="btn btn-primary btn-lg">
+                            <img src="~/img/touch.png" alt="Icono" style="width: 100px; height: 100px; margin-right: 5px;">
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-4 pb-3">
+                <div class="card card-custom bg-white border-white border-0">
+                    <div class="card-custom-img" style="background-image: url(/img/LogoSapasa2.png);"></div>
+                    <div class="card-custom-avatar"></div>
+                    <div class="card-body text-center" style="overflow-y: auto">
+                        <h1 class="card-title">Certificaciones</h1>
+                        <img class="img-fluid" src="~/img/certificado.png" alt="Avatar" style="width: 70px;" />
+                    </div>
+                    <div class="card-footer text-center" style="background: inherit; border-color: inherit;">
+                        <button id="btnCertificaciones" type="button" class="btn btn-primary btn-lg">
+                            <img src="~/img/touch.png" alt="Icono" style="width: 100px; height: 100px; margin-right: 5px;">
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-lg-4 pb-3">
+                <div class="card card-custom bg-white border-white border-0">
+                    <div class="card-custom-img" style="background-image: url(/img/LogoSapasa2.png);"></div>
+                    <div class="card-custom-avatar"></div>
+                    <div class="card-body text-center" style="overflow-y: auto">
+                        <h1 class="card-title">Medidores</h1>
+                        <img class="img-fluid" src="~/img/Medidor.jpg" alt="Avatar" style="width:70px;" />
+                    </div>
+                    <div class="card-footer text-center" style="background: inherit; border-color: inherit;">
+                        <button id="btnMedidores" type="button" class="btn btn-primary btn-lg">
+                            <img src="~/img/touch.png" alt="Icono" style="width: 100px; height: 100px; margin-right: 5px;">
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="RECIBO" style="visibility: hidden;">
+        <table id="cabecera" class="ticketcabecera">
+            <thead></thead>
+        </table>
+    </div>
+    <div id="ticketContainer" style="visibility: hidden;"></div>
+</body>
+</html>
+
+<script>
+    let imprimiendo = false;  // Bandera para evitar llamadas múltiples a ImprimirTurno
+
+    const connection = new signalR.HubConnectionBuilder()
+        .withUrl("/ChatHub")
+        .configureLogging(signalR.LogLevel.Information)
+        .build();
+
+    async function start() {
+        try {
+            await connection.start();
+            console.log("SignalR Connected.");
+        } catch (err) {
+            console.error('SignalR connection error: ', err);
+            setTimeout(start, 5000);
+        }
+    }
+    connection.onclose(async () => {
+        await start();
+    });
+    start();
+
+    // Escucha el evento que el servidor envía cuando se asigna un nuevo turno
+    connection.on("ReceiveTurno", function(turno) {
+        console.log("Nuevo turno recibido: " + turno);
+        localStorage.setItem("ultimoTurno", turno);
+    });
+
+    // Eventos de botones
+    $(document).ready(function() {
+        $("#btnCajas").click(() => solicitarTurno(1));
+        $("#btnAtencionPublico").click(() => solicitarTurno(2));
+        $("#btnEjecucionFiscal").click(() => solicitarTurno(3));
+        $("#btnCertificaciones").click(() => solicitarTurno(4));
+        $("#btnMedidores").click(() => solicitarTurno(5));
+    });
+
+    function obtenerNombreArea(idarea) {
+        switch(idarea) {
+            case 1: return "Cajas";
+            case 2: return "Atención Público";
+            case 3: return "Ejecución Fiscal";
+            case 4: return "Certificaciones";
+            case 5: return "Medidores";
+            default: return "Área desconocida";
+        }
+    }
+
+    // Función que llama a la acción del controlador para obtener y guardar el turno siguiente en la BD
+    function solicitarTurno(idarea) {
+        $.ajax({
+            url: "/Home/MaxTurnos",
+            type: "POST",
+            data: { idarea: idarea },
+            dataType: "json",
+            success: function (turnoResponse) {
+                if (turnoResponse && turnoResponse > 0) {
+                    localStorage.setItem("ultimoTurno", turnoResponse);
+                    generarTurno(obtenerNombreArea(idarea), turnoResponse);
+                    // Notifica a los clientes conectados por SignalR
+                    //connection.invoke("SendTurno", turnoResponse).catch(err => console.error(err));
+                } else {
+                    alert("Error obteniendo el siguiente turno.");
+                }
+            },
+            error: function (err) {
+                alert("Error en solicitud AJAX: " + err.statusText);
+            }
+        });
+    }
+
+    // Función para generar el turno (muestra el ticket visualmente)
+    function generarTurno(mensaje, turnoActual) {
+        const fecha = new Date();
+        const hora = fecha.toLocaleTimeString();
+        const fechaStr = fecha.toLocaleDateString();
+
+        const ticketHTML = `
+            <div class="ticketTURNO">
+                <h2>Turno</h2>
+                <p><strong>Número:</strong> ${turnoActual}</p>
+                <p><strong>${mensaje}</strong></p>
+                <p><strong>Fecha:</strong> ${fechaStr}</p>
+                <p><strong>Hora:</strong> ${hora}</p>
+            </div>
+        `;
+        document.getElementById("ticketContainer").innerHTML = ticketHTML;
+        ImprimirTurno("ticketContainer");
+    }
+
+    // Función para imprimir (con verificación para evitar error si el navegador bloquea pop-ups y evitar llamadas múlti
+    // 
+    // ples)
+    function ImprimirTurno(nombre) {
+        if (imprimiendo) return;  // Evita llamadas múltiples
+        imprimiendo = true;
+
+        try {
+            const ficha = document.getElementById(nombre);
+            if (!ficha) {
+                console.error("Elemento '" + nombre + "' no encontrado.");
+                return;
+            }
+            const caracteristicas = "height=300,width=300,scrollbars=1,resizable=1,location=1";
+            const ventimp = window.open('', '', caracteristicas);
+            if (ventimp && !ventimp.closed) {  // Verifica si la ventana se abrió correctamente y no está cerrada
+                ventimp.document.write(ficha.innerHTML);
+                ventimp.document.close();
+                ventimp.print();
+                ventimp.close();
+            } else {
+                alert("La impresión fue bloqueada por el navegador. ");
+            }
+        } catch (error) {
+            console.error("Error en ImprimirTurno: " + error.message);
+            alert("Error al intentar imprimir.");
+        } finally {
+            setTimeout(() => imprimiendo = false, 1000);  // Resetea la bandera después de 1 segundo
+        }
+    }
+</script>

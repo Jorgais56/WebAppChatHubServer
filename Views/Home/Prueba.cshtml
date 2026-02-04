@@ -1,0 +1,39 @@
+﻿using WebAppChatHubServer.ChatHub;  // IMPORTACIÓN DEL HUB
+using WebAppChatHubServer;  // Para ConexionDB
+using WebAppChatHubServer.ModeloDatos;  // Para TurnosDatos
+
+var builder = WebApplication.CreateBuilder(args);  // CONSTRUCTOR DE LA APLICACIÓN
+
+// Añadir servicios MVC y SignalR
+builder.Services.AddControllersWithViews();  // Removí options.EnableEndpointRouting = false; ya que es obsoleto en .NET 6+
+builder.Services.AddSignalR();  // Habilita SignalR
+
+// Registrar servicios para inyección de dependencias (BD)
+builder.Services.AddSingleton<ConexionDB>
+    ();  // Singleton para la conexión (ya que es compartida)
+    builder.Services.AddScoped<TurnosDatos>
+        ();  // Scoped para operaciones de datos
+
+        var app = builder.Build();  // Construye la aplicación
+
+        // Configure the HTTP request pipeline.
+        if (!app.Environment.IsDevelopment())
+        {
+        app.UseExceptionHandler("/Home/Error");
+        app.UseHsts();
+        }
+
+        app.UseHttpsRedirection();
+        app.UseRouting();
+        app.UseAuthorization();
+        app.MapStaticAssets();
+
+        app.MapControllerRoute(
+        name: "default",
+        pattern: "{controller=Home}/{action=Turnero}/{id?}")
+        .WithStaticAssets();
+
+        app.MapHub<ChatHub>
+            ("/ChatHub");  // Map MyHub to the /myhub endpoint
+
+            app.Run();

@@ -1,0 +1,560 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Turnero</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/twitter-bootstrap/4.0.0-beta/css/bootstrap.min.css" />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,600&amp;subset=latin-ext" rel="stylesheet" />
+    <script src="https://code.jquery.com/jquery-3.7.1.js" crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/9.0.6/signalr.min.js"></script>
+
+    <style>
+        /* Animaciones inteligentes */
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @@keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @@keyframes shimmer {
+            0% {
+                background-position: -200% 0;
+            }
+
+            100% {
+                background-position: 200% 0;
+            }
+        }
+
+        /* Pantalla completa con fondo inteligente (cambia sutilmente basado en AM/PM) */
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            width: 100vw;
+            font-family: 'Open Sans', sans-serif;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            background-attachment: fixed;
+            color: #1a237e;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            transition: background 1s ease; /* Cambio inteligente de fondo */
+        }
+
+            body.pm-mode {
+                background: linear-gradient(135deg, #263238 0%, #37474f 100%);
+                color: #e8eaf6;
+            }
+
+        /* Contenedor general hiperpersonalizado */
+        .container-fluid {
+            flex: 1 1 auto;
+            display: flex;
+            flex-direction: column;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.5rem 2.5rem;
+            box-sizing: border-box;
+            overflow: hidden;
+            animation: fadeIn 1s ease-out;
+        }
+
+        /* Reloj con estilo premium */
+        .Reloj {
+            text-align: center;
+            font-weight: 600;
+            color: #0d47a1;
+            font-size: 2.8rem;
+            user-select: none;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+            flex-shrink: 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            animation: fadeIn 1.5s ease-out;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.8);
+            padding: 1rem;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+            .Reloj span {
+                display: inline-block;
+                transition: color 0.5s ease;
+            }
+
+        #fecha {
+            margin-right: 2rem;
+            font-size: 2.5rem;
+            color: #1565c0;
+        }
+
+        #reloj {
+            font-size: 2.5rem;
+            color: #1976d2;
+        }
+
+        /* Principal con card hiperpersonalizada */
+        .card-custom {
+            background: linear-gradient(145deg, #ffffff 0%, #f1f8e9 100%);
+            border-radius: 20px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+            padding: 2.5rem 3.5rem;
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 3.5rem;
+            flex-wrap: wrap;
+            user-select: none;
+            flex-shrink: 0;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeIn 2s ease-out;
+        }
+
+            .card-custom:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            }
+
+            .card-custom img {
+                max-width: 450px;
+                width: 100%;
+                height: auto;
+                border-radius: 15px;
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+                flex-shrink: 0;
+                object-fit: contain; /* Evita distorsión y movimiento */
+                transition: transform 0.3s ease;
+            }
+
+                .card-custom img:hover {
+                    transform: scale(1.05);
+                }
+
+        .info-container {
+            text-align: center;
+            flex-grow: 1;
+            min-width: 300px;
+            animation: fadeIn 2.5s ease-out;
+        }
+
+            .info-container h1 {
+                margin: 0.5rem 0;
+                font-weight: 700;
+                transition: all 0.5s ease;
+                line-height: 1.1;
+                text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            }
+
+        #h1Turno {
+            font-size: 6rem;
+            color: #0d47a1;
+            background: linear-gradient(90deg, #0d47a1, #1976d2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #h1ModuloDisponible {
+            font-size: 4.5rem;
+            color: #1976d2;
+            background: linear-gradient(90deg, #1976d2, #42a5f5);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #h1Sector {
+            font-size: 3.8rem;
+            color: #1565c0;
+            font-weight: 600;
+            background: linear-gradient(90deg, #1565c0, #1976d2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Clase highlight para interfaces inteligentes */
+        .highlight {
+            animation: pulse 1.2s ease-in-out;
+            background: linear-gradient(90deg, rgba(255, 193, 7, 0.3) 0%, rgba(255, 235, 59, 0.3) 100%);
+            border-radius: 10px;
+            padding: 0.5rem;
+        }
+
+        /* General con tabla inteligente */
+        .General {
+            flex: 1 1 auto;
+            overflow-y: auto;
+            max-height: 100%;
+            animation: fadeIn 3s ease-out;
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none; /* IE y Edge viejo */
+        }
+
+            .General::-webkit-scrollbar {
+                display: none; /* Chrome, Safari, Edge */
+            }
+
+            .General table {
+                width: 100%;
+                border-collapse: separate;
+                border-spacing: 0 1.5rem;
+                font-size: 1.9rem;
+                user-select: none;
+                min-width: 700px;
+                overflow: hidden;
+            }
+
+            .General thead tr {
+                background: linear-gradient(90deg, #1976d2 0%, #42a5f5 100%);
+                background-size: 200% 100%;
+                animation: shimmer 3s infinite;
+                color: #fff;
+                font-weight: 700;
+                border-radius: 20px;
+                box-shadow: 0 5px 15px rgba(25, 118, 210, 0.4);
+            }
+
+            .General thead th {
+                padding: 25px 30px;
+                text-align: center;
+                transition: color 0.3s ease;
+            }
+
+                .General thead th:hover {
+                  
+                    color: #e3f2fd;
+                }
+
+            .General tbody tr {
+                background: linear-gradient(145deg, #ffffff 0%, #f3e5f5 100%);
+                color: #1a237e;
+                box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+                border-radius: 15px;
+                transition: all 0.4s ease, transform 0.2s ease;
+                cursor: pointer;
+            }
+
+                .General tbody tr:hover {
+                    transform: translateY(-3px);
+                    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+                    background: linear-gradient(145deg, #e8eaf6 0%, #f3e5f5 100%);
+                }
+
+
+            .General tbody td {
+                padding: 20px 30px;
+                text-align: center;
+                border: none;
+                transition: color 0.3s ease;
+            }
+
+        /* Estados inteligentes con transiciones */
+        .estatus-PENDIENTE td:first-child {
+            color: #ff9800;
+            font-weight: 700;
+            transition: color 0.5s ease;
+        }
+
+        .estatus-PENDIENTE:hover td:first-child {
+            color: #f57c00;
+        }
+
+        .estatus-ENPROCESO td:first-child {
+            color: #2196f3;
+            font-weight: 700;
+            transition: color 0.5s ease;
+        }
+
+        .estatus-ENPROCESO:hover td:first-child {
+            color: #1976d2;
+        }
+
+        .estatus-ATENDIDO td:first-child {
+            color: #4caf50;
+            font-weight: 700;
+            transition: color 0.5s ease;
+        }
+
+        .estatus-ATENDIDO:hover td:first-child {
+            color: #388e3c;
+        }
+
+        /* Media queries para responsividad inteligente */
+        @@media (max-width: 1024px) {
+            .container-fluid {
+                padding: 1rem 1.5rem;
+            }
+
+            .card-custom {
+                padding: 2rem 2rem;
+                gap: 2.5rem;
+            }
+
+                .card-custom img {
+                    max-width: 350px;
+                }
+
+            #h1Turno {
+                font-size: 5rem;
+            }
+
+            #h1ModuloDisponible {
+                font-size: 3.8rem;
+            }
+
+            #h1Sector {
+                font-size: 3.2rem;
+            }
+
+            .General table {
+                font-size: 1.6rem;
+                min-width: 100%;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .container-fluid {
+                padding: 1rem 1rem;
+            }
+
+            .Reloj {
+                font-size: 2.2rem;
+                padding: 0.8rem;
+            }
+
+            #fecha, #reloj {
+                font-size: 2rem;
+            }
+
+            .card-custom {
+                flex-direction: column; /* Imagen arriba, fija */
+                padding: 1.8rem 1.8rem;
+                gap: 2rem;
+                justify-content: center;
+            }
+
+                .card-custom img {
+                    max-width: 250px;
+                    margin-bottom: 1rem;
+                }
+
+            #h1Turno {
+                font-size: 4rem;
+            }
+
+            #h1ModuloDisponible {
+                font-size: 3rem;
+            }
+
+            #h1Sector {
+                font-size: 2.5rem;
+            }
+
+            .General table {
+                font-size: 1.4rem;
+                min-width: 100%;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .container-fluid {
+                padding: 0.5rem 0.5rem;
+            }
+
+            .Reloj {
+                font-size: 1.8rem;
+                padding: 0.5rem;
+                margin-bottom: 1rem;
+            }
+
+            #fecha, #reloj {
+                font-size: 1.6rem;
+            }
+
+            .card-custom {
+                flex-direction: column; /* Imagen arriba, centrada y fija */
+                padding: 1.2rem 1rem;
+                gap: 1.5rem;
+                justify-content: center;
+                align-items: center;
+            }
+
+                .card-custom img {
+                    max-width: 150px;
+                    margin-bottom: 0;
+                }
+
+            #h1Turno {
+                font-size: 3rem;
+            }
+
+            #h1ModuloDisponible {
+                font-size: 2.2rem;
+            }
+
+            #h1Sector {
+                font-size: 1.9rem;
+            }
+
+            .General table {
+                font-size: 1.1rem;
+                min-width: auto; /* Adaptable sin overflow */
+                border-spacing: 0 0.5rem;
+            }
+
+            .General thead th, .General tbody td {
+                padding: 15px 10px;
+            }
+        }
+    </style>
+
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="Reloj">
+            <span id="fecha"></span><span id="reloj"></span>
+        </div>
+
+        <div class="card-custom">
+            <img src="~/img/LogoSapasa2.png" alt="Logo Sapasa" />
+            <div class="info-container">
+                <h1 id="h1Turno"></h1> 
+                <h1 id="h1ModuloDisponible"></h1>
+                <h1 id="h1Sector"></h1>
+            </div>
+        </div>
+
+        <div class="General">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ESTATUS</th>
+                        <th>TURNO</th>
+                        <th>SECTOR</th>
+                        <th>SERVICIO</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaTurnos">
+                    <!--La tabla se poblará dinámicamente -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function actualizarReloj() {
+            const fecha = new Date();
+            let horas = fecha.getHours();
+            let minutos = fecha.getMinutes();
+            let segundos = fecha.getSeconds();
+            let dia = fecha.getDate();
+            let mes = fecha.getMonth() + 1;
+            let anio = fecha.getFullYear();
+
+            const diasSemana = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+            const nombreDia = diasSemana[fecha.getDay()];
+
+            const ampm = horas >= 12 ? 'PM' : 'AM';
+            horas = horas < 10 ? '0' + horas : horas;
+            minutos = minutos < 10 ? '0' + minutos : minutos;
+            segundos = segundos < 10 ? '0' + segundos : segundos;
+            dia = dia < 10 ? '0' + dia : dia;
+            mes = mes < 10 ? '0' + mes : mes;
+
+            document.getElementById('reloj').innerHTML = `${horas}:${minutos}:${segundos} ${ampm}`;
+            document.getElementById('fecha').innerHTML = `${nombreDia} ${dia}/${mes}/${anio}`;
+        }
+
+        setInterval(actualizarReloj, 1000);
+        actualizarReloj();
+
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/ChatHub")
+            .configureLogging(signalR.LogLevel.Information)
+            .build();
+
+        async function start() {
+            try { await connection.start(); console.log("SignalR Connected."); }
+            catch (err) { console.error("SignalR ERROR: " + err); setTimeout(start, 5000); }
+        }
+        connection.onclose(start);
+        start();
+
+        function highlightElement(element) {
+            $(element).addClass('highlight');
+            setTimeout(() => $(element).removeClass('highlight'), 1200);
+        }
+
+        // Carga la tabla inicial al cargar la página
+        $(document).ready(function() {
+            $.get("/Home/GetTurnosParaTabla", function(data) {
+                actualizarTabla(data);
+            });
+        });
+
+        connection.on("ReceiveTurno", function (turno) {
+            if (turno) {
+                $("#h1Turno").html("Turno: <strong>" + turno + "</strong>");
+                highlightElement("#h1Turno");
+            }
+        });
+
+                connection.on("ReceiveAtiende", function (modulo) {
+            if (modulo) {
+                $("#h1ModuloDisponible").html("Pase al Módulo: <strong>" + modulo + "</strong>");
+                $("#h1Sector").html("<strong>Atención al Publico </strong>");
+
+                highlightElement("#h1ModuloDisponible");
+                highlightElement("#h1Sector");
+            }
+        });
+
+
+        connection.on("ReceiveTablaTurnos", function (turnos) {
+            actualizarTabla(turnos);
+        });
+
+        function actualizarTabla(turnos) {
+            const tbody = $("#tablaTurnos");
+            tbody.empty();
+            turnos.forEach(t => {
+                let claseEstatus = `estatus-${t.estatus.toUpperCase().replace(" ", "")}`;
+                tbody.append(
+                    `<tr class="${claseEstatus}">
+                        <td>${t.estatus}</td>
+                        <td>${t.turno}</td>
+                        <td>${t.puesto}</td>
+                        <td>${t.sector}</td>
+                    </tr>`
+                );
+            });
+        }
+    </script>
+</body>
+</html>

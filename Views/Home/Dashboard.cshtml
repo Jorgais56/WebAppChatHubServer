@@ -1,0 +1,590 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Turnero</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css"> 
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/9.0.6/signalr.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 20px;
+        }
+
+            .card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+            }
+
+        .metric {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #007bff;
+            text-align: center;
+        }
+
+        .metric-card h5 {
+            text-align: center; 
+            margin-bottom: 10px;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+
+        #map {
+            height: 300px;
+            border-radius: 15px;
+            width: 100%;
+        }
+
+        .fade-in {
+            animation: fadeIn 1s ease-in;
+        }
+
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .dashboard-container {
+            padding: 20px;
+            margin-left: 0; 
+            transition: margin-left 0.3s ease;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 250px;
+            height: 100%;
+            background-color: #343a40;
+            color: white;
+            padding: 20px;
+            z-index: 1000;
+            overflow-y: auto;
+            transition: transform 0.2s ease; 
+            transform: translateX(0); 
+        }
+
+            .sidebar.collapsed {
+                transform: translateX(-100%); 
+            }
+
+            .sidebar .user-info {
+                text-align: center;
+                margin-bottom: 20px;
+                transition: opacity 0.3s ease;
+            }
+
+            .sidebar.collapsed .user-info {
+                opacity: 0; 
+            }
+
+            .sidebar .btn {
+                width: 100%;
+                margin-bottom: 10px;
+                background: none;
+                border: none;
+                color: white;
+                font-size: 1.5rem;
+                padding: 10px;
+                border-radius: 5px;
+                transition: all 0.2s ease;
+            }
+
+                .sidebar .btn:hover {
+                    transform: scale(1.1);
+                    background-color: rgba(255, 255, 255, 0.1);
+                }
+
+                .sidebar .btn:active {
+                    transform: scale(0.95);
+                    background-color: rgba(255, 255, 255, 0.2);
+                    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+                }
+
+                .sidebar .btn i {
+                    display: block;
+                }
+
+        .toggle-btn {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 1010; 
+            background: #343a40;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 1.2rem;
+            transition: all 0.2s ease;
+        }
+
+            .toggle-btn:hover {
+                background: #495057;
+                transform: scale(1.1);
+            }
+
+            .toggle-btn:active {
+                transform: scale(0.95);
+                box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.2);
+            }
+
+       
+        @@media (max-width: 1200px) {
+            .metric {
+                font-size: 1.8rem;
+            }
+
+            .chart-container {
+                height: 250px;
+            }
+
+            #map {
+                height: 250px;
+            }
+        }
+
+        @@media (max-width: 992px) {
+            .dashboard-container {
+                padding: 15px;
+            }
+
+            .row > .col-md-3 {
+                margin-bottom: 15px;
+            }
+
+            .metric {
+                font-size: 1.6rem;
+            }
+
+            .chart-container {
+                height: 200px;
+            }
+
+            #map {
+                height: 200px;
+            }
+
+            .card p, .card h5 {
+                font-size: 0.9rem;
+            }
+        }
+
+        @@media (max-width: 768px) {
+            .dashboard-container {
+                padding: 10px;
+                margin-left: 0;
+            }
+
+            .row {
+                --bs-gutter-x: 10px;
+            }
+
+            .col-md-3, .col-md-6, .col-md-8, .col-md-4 {
+                flex: 1 1 100%;
+                max-width: 100%;
+                margin-bottom: 20px;
+            }
+
+            .metric {
+                font-size: 1.4rem;
+            }
+
+            .chart-container {
+                height: 180px;
+            }
+
+            #map {
+                height: 180px;
+                display: none;
+            }
+
+            .card {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .toggle-btn.d-md-block {
+                display: none !important;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .dashboard-container {
+                padding: 5px;
+            }
+
+            .metric {
+                font-size: 1.2rem;
+            }
+
+            .chart-container {
+                height: 150px;
+            }
+
+            .card {
+                border-radius: 10px;
+                padding: 10px;
+            }
+
+            h1 {
+                font-size: 1.3rem;
+                text-align: center;
+            }
+
+            .metric-card {
+                padding: 15px;
+            }
+
+            .row > div {
+                margin-bottom: 10px;
+            }
+
+            .card h5 {
+                font-size: 0.8rem;
+            }
+
+            .card p {
+                font-size: 0.7rem;
+            }
+        }
+
+        @@media (max-width: 480px) {
+            .metric {
+                font-size: 1rem;
+            }
+
+            .chart-container {
+                height: 120px;
+            }
+
+            h1 {
+                font-size: 1.1rem;
+            }
+
+            .card {
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+   
+    <button class="toggle-btn d-none d-md-block" id="toggleSidebar">
+        <i class="bi bi-list"></i>
+    </button>
+
+    <div class="sidebar" id="sidebar">
+        <div class="user-info">
+            <h5>Bienvenido</h5>
+            <p>@Context.Session.GetString("Usuario")</p>
+        </div>
+        <button class="btn" data-bs-toggle="modal" data-bs-target="#createUserModal" title="Crear Usuario">
+            <i class="bi bi-person-plus"></i>
+        </button>
+        <form method="post" action="/Home/Logout">
+            <button type="submit" class="btn" title="Salir">
+                <i class="bi bi-box-arrow-right"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- Botón para Móviles -->
+    <button class="btn btn-dark d-md-none position-fixed" style="top: 10px; left: 10px; z-index: 1050;" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
+        ☰ Menú
+    </button>
+
+    <!--  para Móviles -->
+    <div class="offcanvas offcanvas-start d-md-none" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title" id="mobileSidebarLabel">Menú</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        </div>
+        <div class="offcanvas-body">
+            <div class="user-info">
+                <h5>Bienvenido</h5>
+                <p>@Context.Session.GetString("Usuario")</p>
+            </div>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createUserModal">Crear Usuario</button>
+            <form method="post" action="/Home/Logout">
+                <button type="submit" class="btn btn-danger">Salir</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Crear Usuario -->
+    <div class="modal fade" id="createUserModal" tabindex="-1" aria-labelledby="createUserModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="createUserModalLabel">Crear Nuevo Usuario</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createUserForm">
+                        <div class="mb-3">
+                            <label for="newUsuario" class="form-label">Usuario</label>
+                            <input type="text" class="form-control" id="newUsuario" name="usuario" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="newContraseña" class="form-label">Contraseña</label>
+                            <input type="password" class="form-control" id="newContraseña" name="contraseña" required>
+                        </div>
+                        <button type="submit" class="btn btn-success">Crear</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-container" id="mainContent">
+        <h1 class="text-center mb-4 fade-in">Dashboard Turnero - Métricas en Tiempo Real</h1>
+
+        <!-- Indicadores -->
+        <div class="row mb-4">
+            <div class="col-md-3 col-sm-6 col-12">
+                <div class="card metric-card">
+                    <h5>Turnos Pendientes</h5>
+                    <div class="metric" id="pendientes">@(ViewBag.TurnosPorEstatus.ContainsKey("PENDIENTE") ? ViewBag.TurnosPorEstatus["PENDIENTE"] : 0)</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 col-12">
+                <div class="card metric-card">
+                    <h5>Turnos en Proceso</h5>
+                    <div class="metric" id="enproceso">@(ViewBag.TurnosPorEstatus.ContainsKey("EN PROCESO") ? ViewBag.TurnosPorEstatus["EN PROCESO"] : 0)</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 col-12">
+                <div class="card metric-card">
+                    <h5>Turnos Atendidos</h5>
+                    <div class="metric" id="atendidos">@(ViewBag.TurnosPorEstatus.ContainsKey("ATENDIDO") ? ViewBag.TurnosPorEstatus["ATENDIDO"] : 0)</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6 col-12">
+                <div class="card metric-card">
+                    <h5>Tiempo Promedio (min)</h5>
+                    <div class="metric" id="tiempo">@ViewBag.TiempoPromedio</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="row mb-4">
+            <div class="col-md-6 col-sm-12">
+                <div class="card p-3">
+                    <h5>Turnos por Estatus</h5>
+                    <div class="chart-container">
+                        <canvas id="chartEstatus"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 col-sm-12">
+                <div class="card p-3">
+                    <h5>Turnos por Área</h5>
+                    <div class="chart-container">
+                        <canvas id="chartArea"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mb-4">
+            <div class="col-md-8 col-sm-12">
+                <div class="card p-3">
+                    <h5>Evolución de Turnos</h5>
+                    <div class="chart-container">
+                        <canvas id="chartEvolucion"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4 col-sm-12">
+                <div class="card p-3">
+                    <h5>Mapa de Áreas</h5>
+                    <div id="map"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/ChatHub")
+            .configureLogging(signalR.LogLevel.Information)
+            .build();
+
+        connection.on("ReceiveDashboardUpdate", function() {
+            actualizarDashboard();
+        });
+
+        async function start() {
+            try { await connection.start(); } catch (err) { setTimeout(start, 5000); }
+        }
+        start();
+
+        // Funciones para gráficos
+        let chartEstatus, chartArea, chartEvolucion;
+
+        function actualizarDashboard() {
+            $.get("/Home/GetDashboardData", function(data) {
+                $('#pendientes').text(data.turnosPorEstatus.PENDIENTE || 0);
+                $('#enproceso').text(data.turnosPorEstatus["EN PROCESO"] || 0);
+                $('#atendidos').text(data.turnosPorEstatus.ATENDIDO || 0);
+                $('#tiempo').text(data.tiempoPromedio || 0);
+
+                actualizarGraficos(data);
+            }).fail(function() {
+                console.error("Error al obtener datos del dashboard");
+            });
+        }
+
+        function actualizarGraficos(data) {
+            function getColor(estatus) {
+                switch (estatus) {
+                    case 'PENDIENTE': return '#ffc107';
+                    case 'EN PROCESO': return '#2196f3';
+                    case 'ATENDIDO': return '#4caf50';
+                    default: return '#ccc';
+                }
+            }
+
+            if (chartEstatus) chartEstatus.destroy();
+            const labelsEstatus = Object.keys(data.turnosPorEstatus);
+            const colorsEstatus = labelsEstatus.map(getColor);
+            chartEstatus = new Chart(document.getElementById('chartEstatus'), {
+                type: 'doughnut',
+                data: {
+                    labels: labelsEstatus,
+                    datasets: [{ data: Object.values(data.turnosPorEstatus), backgroundColor: colorsEstatus }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            if (chartArea) chartArea.destroy();
+            chartArea = new Chart(document.getElementById('chartArea'), {
+                type: 'bar',
+                data: {
+                    labels: Object.keys(data.turnosPorArea),
+                    datasets: [{ label: 'Turnos', data: Object.values(data.turnosPorArea), backgroundColor: '#007bff' }]
+                },
+                options: { responsive: true, maintainAspectRatio: false }
+            });
+
+            if (chartEvolucion) chartEvolucion.destroy();
+            chartEvolucion = new Chart(document.getElementById('chartEvolucion'), {
+                type: 'bar',
+                data: {
+                    labels: data.evolucion.map(d => d.modulo),
+                    datasets: [{
+                        label: 'Turnos Atendidos',
+                        data: data.evolucion.map(d => d.cantidad),
+                        backgroundColor: '#ff5722'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, title: { display: true, text: 'Total de Turnos' } },
+                        x: { title: { display: true, text: 'Módulos' } }
+                    }
+                }
+            });
+        }
+
+        $(document).ready(function() {
+            actualizarDashboard();
+
+            // pa que se vea bonito
+            const map = L.map('map').setView([19.4326, -99.1332], 10);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+            L.marker([19.4326, -99.1332]).addTo(map).bindPopup('Área Central');
+
+            // Actualización automática
+            setInterval(function() {
+                actualizarDashboard();
+            }, 2000);
+
+            
+            $('#sidebar').addClass('collapsed');
+            $('#mainContent').css('margin-left', '0');
+
+            // sidebar con el botón
+            $('#toggleSidebar').on('click', function(e) {
+                e.stopPropagation();
+                $('#sidebar').toggleClass('collapsed');
+                const isCollapsed = $('#sidebar').hasClass('collapsed');
+                $('#mainContent').css('margin-left', isCollapsed ? '0' : '250px');
+            });
+
+            // Ocultar sidebar 
+            $(document).on('click', function(e) {
+                const sidebar = $('#sidebar');
+                const toggleBtn = $('#toggleSidebar');
+                if (!sidebar.is(e.target) && sidebar.has(e.target).length === 0 && !toggleBtn.is(e.target)) {
+                    if (!sidebar.hasClass('collapsed')) {
+                        sidebar.addClass('collapsed');
+                        $('#mainContent').css('margin-left', '0');
+                    }
+                }
+            });
+
+            // formulario de crear usuario
+            $('#createUserForm').on('submit', function(e) {
+                e.preventDefault();
+                const usuario = $('#newUsuario').val();
+                const contraseña = $('#newContraseña').val();
+
+                $.post('/Home/CreateUser', { usuario, contraseña }, function(response) {
+                    if (response.success) {
+                        alert('Usuario creado exitosamente');
+                        $('#createUserModal').modal('hide');
+                        $('#createUserForm')[0].reset();
+                    } else {
+                        alert('Error: ' + response.message);
+                    }
+                }).fail(function() {
+                    alert('Error al crear usuario');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
